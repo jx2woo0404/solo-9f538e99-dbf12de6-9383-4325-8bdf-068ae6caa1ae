@@ -71,7 +71,9 @@
       </label>
       <label class="check"><input type="checkbox" name="pause_before_swap" value="1"> 换库前暂停</label>
       <button class="primary" type="submit" {% if status.busy %}disabled{% endif %}>
-        {% if status.resumable and status.next_file.exists %}继续 / 重试瘦身{% else %}开始瘦身{% endif %}
+        {% if status.phase == 'verify' and status.finish_only %}完成收尾校验
+        {% elif status.resumable and status.next_file.exists %}继续 / 重试瘦身
+        {% else %}开始瘦身{% endif %}
       </button>
     </form>
     <form method="post" action="{{ url_for('slim_pause') }}">

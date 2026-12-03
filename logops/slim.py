@@ -183,11 +183,14 @@ class SlimController:
             if self.busy():
                 raise DbError("已有瘦身任务在运行")
             interrupted_finish = bool(self._state.get("finish_only")) and self.phase == "verify"
+            can_resume = bool(self._state.get("resumable")) and os.path.exists(self.next_path)
             if interrupted_finish:
                 mode = "finish"
-            elif resume and self._state.get("resumable") and os.path.exists(self.next_path):
+            elif resume and can_resume:
                 mode = "resume"
             else:
+                # No usable build target (first run, retry after failure, or an
+                # interrupted run whose .next vanished): start from the live DB.
                 mode = "fresh"
                 self._clear_next()
             self._pause_requested.clear()
